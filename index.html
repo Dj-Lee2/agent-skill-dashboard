@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Skillfold · 기기별 스킬 비교</title>
+<style>
+:root{--ink:#192b2a;--muted:#596d6a;--line:#dce4e1;--green:#006958;--deep:#103c37;--lime:#cefa90;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:15px/1.5 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.025em;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-width:0}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;transition:background .15s,transform .15s}
+button:active:not(:disabled){transform:scale(.98)}
+:focus-visible{outline:3px solid #158bba;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.55}
+[hidden]{display:none!important}
+svg{width:19px;height:19px;flex:none;vertical-align:middle}
+h1,h2,p{margin:0}
+.wrap{width:min(1120px,92%);margin:auto}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:780;letter-spacing:-.9px}
+.brand svg{width:34px;height:34px}
+.meta{color:var(--muted);font-size:13px;gap:22px}
+.meta span{display:flex;align-items:center;gap:8px}
+.meta span:before{content:'';width:7px;height:7px;border-radius:50%;background:#12836e}
+#help{min-height:40px;color:var(--ink)}
+#help:hover,.reset:hover{color:var(--green);text-decoration:underline}
+.intro{margin:32px 0 23px}
+h1{font-size:30px;line-height:1.3;letter-spacing:-.055em}
+.intro p{color:var(--muted);margin-top:6px;font-size:14px}
+.primary{background:var(--green);color:white;border-radius:10px;min-height:43px;padding:0 17px;white-space:nowrap;font-size:14px}
+.primary:hover{background:#064b41}
+.overview{display:grid;grid-template-columns:1.15fr 3fr;background:var(--deep);border-radius:20px;color:white;padding:26px 10px;box-shadow:0 8px 18px #133f350a}
+.summary{display:flex;align-items:center;justify-content:center;gap:17px;padding:0 12px}
+.ring{width:86px;aspect-ratio:1;display:grid;place-items:center;position:relative;font-size:21px;letter-spacing:-.05em}
+.ring svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg);inset:0}
+.summary p{font-size:16px;font-weight:650}
+.summary small{display:block;color:#c0d4cf;font-size:13px;margin-top:4px}
+#devices{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid #ffffff30;padding:0 10px;gap:5px}
+.device{flex-direction:column;align-items:stretch;padding:12px 20px;border-radius:13px;gap:14px;position:relative}
+.device:hover{background:#ffffff14}
+.device:focus-visible{outline-color:var(--lime)}
+.device[aria-pressed=false]{background:#102f2d;color:#b5cac6}
+.device b{display:flex;align-items:center;gap:9px;font-size:16px}
+.device b svg{width:21px;height:21px}
+.device i{border:1px solid #95b6ae;border-radius:5px;width:18px;height:18px;display:grid;place-items:center}
+.device i svg{width:15px;height:15px;stroke-width:2.6}
+.device[aria-pressed=true] i{background:var(--lime);color:var(--deep);border-color:transparent}
+.device[aria-pressed=false] i svg{display:none}
+.metric{display:flex;align-items:baseline;gap:5px;font-weight:500;color:#c0d4cf;font-size:13px}
+.metric strong{font-size:25px;line-height:1;color:white;letter-spacing:-.05em}
+.meter{display:flex;gap:3px}
+.meter span{flex:1;height:7px;border-radius:1px;background:#ffffff29}
+.meter .on{background:var(--lime)}
+[aria-pressed=false] .meter .on{background:#93afa8}
+.panel{margin:26px 0 16px;background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 17px #163e3304}
+.toolbar{padding:18px 21px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+#states,.filters,.box{display:flex;align-items:center;gap:6px}
+#states button{padding:0 12px;min-height:39px;white-space:nowrap;border-radius:9px;color:var(--muted);font-size:14px}
+#states span{font-size:12px;font-weight:600}
+#states button:hover{background:#eff4f3}
+#states [aria-pressed=true],#states [aria-pressed=true]:hover{background:#d9f2e9;color:#065b4c}
+.filters{gap:10px}
+.box,select,.reset{height:40px;border:1px solid #bdcbc8;border-radius:9px;background:white;padding:0 11px;font-size:14px}
+.box{color:var(--muted);gap:9px}
+.box:focus-within{outline:2px solid var(--green)}
+input{border:none;outline:none!important;cursor:text;width:158px;color:var(--ink);padding:0}
+input::placeholder{color:#627573}
+select{min-width:117px}
+.reset{width:41px;padding:0;color:var(--muted)}
+.reset:hover{background:#f1f6f5}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:center}
+thead{background:#f4f7f6;color:#51625f;font-size:13px}
+th,td{border-top:1px solid #e6ebe9;padding:12px 4px}
+thead th{padding-block:6px;height:45px;font-weight:600}
+th:first-child{width:31%;text-align:left;padding-left:25px}
+th:last-child{width:16%;padding-right:24px}
+td:last-child{padding-right:24px;position:relative}
+#sort{min-height:33px;gap:6px}
+#sort:hover{color:var(--green)}
+#sort svg{width:15px}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-within{background:#f6faf8}
+tbody tr:last-child>*:first-child{border-bottom-left-radius:17px}
+tbody tr:last-child>*:last-child{border-bottom-right-radius:17px}
+.skill{justify-content:flex-start;gap:13px;text-align:left;font-size:15px;width:100%;min-height:43px}
+.skill span{overflow-wrap:anywhere}
+.skill small{color:var(--muted);font-weight:400;display:block;font-size:12px;letter-spacing:0;margin-top:2px}
+.tile{display:grid;place-items:center;background:#e3f5ee;color:#12745d;width:38px;height:38px;border-radius:10px;flex:none}
+.tile svg{width:21px;height:21px}
+.c1{background:#e7effb;color:#345c96}.c2{background:#fff0dc;color:#985815}.c3{background:#f3eafa;color:#764f92}
+.ver,.badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.5;font-weight:550;white-space:nowrap}
+.ver{font-family:ui-monospace,monospace;letter-spacing:-.02em}
+.ver svg{width:16px;height:16px;background:#d7f4e6;color:#00644e;border-radius:50%;padding:2px;stroke-width:2.6}
+.absent{color:#6d7978}
+.badge{background:#e3f6ed;color:#11674d;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:650}
+.s1{background:#fff1d6;color:#874c00}.s2{background:#edf0f5;color:#495972}
+.arrow{position:absolute;right:16px;color:#82928e;top:50%;transform:translateY(-50%);width:16px}
+#empty{padding:48px 18px;text-align:center}
+#empty p{color:var(--muted);margin:6px 0 14px}
+footer{color:var(--muted);font-size:13px;padding-bottom:35px;flex-wrap:wrap}
+.dialog{background:white;border:0;border-radius:18px;max-width:min(440px,92%);width:100%;padding:25px;color:var(--ink);box-shadow:0 20px 60px #112a2844}
+.dialog::backdrop{background:#0a272875}
+.dialog h2{font-size:21px}
+.dialog p{color:var(--muted);margin:14px 0;line-height:1.7;overflow-wrap:anywhere}
+.dialog .line{border-top:1px solid var(--line);padding:13px 0}
+.dialog .line:last-child{padding-bottom:0}
+.dialog button{width:39px;height:39px;background:#eff4f3;border-radius:50%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:1010px){
+ .summary{flex-direction:column;gap:6px;text-align:center}.ring{width:68px;font-size:17px}.summary small{margin:0}
+ .overview{grid-template-columns:1fr 4fr;padding-block:19px}.device{padding:10px 12px;justify-content:center;gap:18px}
+ .toolbar{gap:11px}.filters{width:100%}.box{flex:1}input{flex:1;width:0}
+ .arrow{right:7px}th:first-child{padding-left:14px}th:last-child,td:last-child{padding-right:16px}.skill{gap:8px}
+}
+@media(max-width:740px){
+ .wrap{width:calc(100% - 32px)}header .wrap{height:58px}.brand{font-size:18px;gap:6px}.brand svg{width:28px}.meta{gap:13px;font-size:12px}#help{gap:4px}
+ .intro{margin:23px 0 16px;display:grid;grid-template-columns:1fr auto;gap:6px}.intro>div{display:contents}.intro p{grid-row:2;grid-column:1/-1;font-size:13px;margin:0}h1{font-size:23px}.primary{font-size:13px;padding:0 11px;gap:5px;min-height:39px}
+ .overview{display:block;padding:14px;border-radius:16px}.summary{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:0 5px 12px}.ring{width:58px;font-size:15px}.summary p{font-size:15px}
+ #devices{border:0;border-top:1px solid #ffffff30;padding:10px 0 0;gap:4px}.device{gap:10px;padding:8px 6px;border-radius:8px}.device b{font-size:14px;gap:5px}.device b svg{width:16px}.device .flex{gap:2px}.device i{width:16px;height:16px}.meter{gap:1px}.meter span{height:5px}.metric{font-size:11px;gap:4px}.metric strong{font-size:19px}
+ .panel{margin-top:17px}.toolbar{padding:10px 12px 14px;gap:8px}#states{width:100%;justify-content:space-between;gap:0}#states button{font-size:13px;gap:5px;padding:0 8px;min-height:38px}#states span{font-size:11px}.filters{gap:6px}.box,select{padding:0 7px;font-size:13px;gap:5px}select{min-width:98px}.reset{width:39px}input{font-size:16px}input::placeholder{font-size:13px}
+ table,thead,tbody{display:block}thead tr{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:0 16px}thead th:not(:first-child):not(:last-child),.arrow{display:none}thead th:first-child,thead th:last-child{padding:0;width:auto;height:auto;border:0}
+ tbody tr{display:grid;grid-template-columns:repeat(var(--cols),1fr);border-top:1px solid var(--line);padding:13px 15px 16px;row-gap:13px;align-items:center}
+ tbody th:first-child{grid-column:1/-1;grid-row:1;width:auto;padding:0 80px 0 0}tbody td:last-child{grid-column:1/-1;grid-row:1;justify-self:end;padding:0}tbody td,tbody th{padding:0;border:0}
+ tbody td:not(:last-child)::before{content:attr(data-name);display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+ tbody td+td:not(:last-child){border-left:1px solid var(--line)}.skill{font-size:14px}.skill small{font-size:11px}.tile{width:33px;height:33px}.ver{font-size:12px;gap:4px}.badge{padding:4px 8px}
+}
+@media(max-width:410px){
+ .wrap{width:calc(100% - 22px)}.meta{gap:9px}.meta span{gap:5px}.meta #help svg{display:none}.intro .primary svg{display:none}h1{font-size:21px}.overview{padding:11px 7px}.device{padding:6px 5px}.device b{gap:3px;font-size:13px}.toolbar{padding-inline:7px}#states button{font-size:12px;gap:3px;padding:0 5px}.box svg{width:15px}tbody tr{padding-inline:10px}.ver{font-size:11px}.skill{gap:6px}.skill small{letter-spacing:-.03em}.metric{gap:3px}.metric strong{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+  <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#103c37"/><path d="m6 20 11 6 11-6M6 15l11 6 11-6" stroke="#cefa90" fill="none" stroke-width="2.1"/><path d="M6 10.5 17 5l11 5.5L17 16z" fill="#cefa90"/></svg>Skillfold</div>
+  <div class="meta flex"><span>오프라인 데모</span><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 3M12 16v1.8"/></svg>사용법</button></div>
+</div></header>
+<main class="wrap">
+  <div class="intro flex"><div><h1>기기별 스킬 비교</h1><p id="hint">기기를 2대 이상 선택해 설치 여부와 버전을 비교하세요.</p></div>
+    <button id="download" class="primary">CSV 저장</button>
+  </div>
+  <section class="overview" aria-label="기기 선택 및 전체 요약">
+    <div class="summary"><div class="ring"><svg viewBox="0 0 40 40" fill="none" stroke-width="3.3" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#355b53"/><circle id="arc" cx="20" cy="20" r="18" pathLength="100" stroke="var(--lime)" stroke-linecap="round"/></svg><strong id="rate"></strong></div>
+    <div><p>버전 일치율</p><small id="fraction"></small></div></div>
+    <div id="devices" role="group" aria-label="비교 기기" aria-describedby="hint"></div>
+  </section>
+  <section class="panel" aria-label="스킬 목록">
+    <div class="toolbar">
+      <div id="states" role="group" aria-label="비교 상태"></div>
+      <div class="filters"><label class="box"><span class="sr">스킬 이름 또는 ID 검색</span><input type="search" id="search" placeholder="스킬 검색" autocomplete="off"></label>
+        <select id="category" aria-label="분야"><option value="">전체 분야</option></select>
+        <button class="reset" id="reset" aria-label="모두 초기화" title="모두 초기화"></button>
+      </div>
+    </div>
+    <table aria-label="선택 기기별 스킬 버전"><thead><tr id="head"><th scope="col" aria-sort="none"><button id="sort">스킬 이름</button></th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="empty" hidden><b>일치하는 스킬이 없습니다.</b><p>다른 검색어나 분야를 선택해 보세요.</p><button class="primary" id="clear">필터 해제</button></div>
+  </section>
+  <footer class="flex"><span id="count" role="status"></span><span>가상 데이터 · 실제 기기에 접근하지 않습니다.</span></footer>
+  <noscript>비교표를 사용하려면 JavaScript를 켜 주세요.</noscript>
+</main>
+<dialog class="dialog" aria-labelledby="title"><div class="flex"><h2 id="title"></h2><button id="close" aria-label="닫기" autofocus></button></div><div id="body"></div></dialog>
+<script>
+'use strict';
+// 이 파일에만 들어 있는 가상 목록. 버전 배열은 기기 순서이며 null은 미설치다.
+const machines = [['모루','데스크톱','desk'], ['이슬','노트북','lap'], ['고리','태블릿','pad']];
+const fields = ['자료 관리','분석','글쓰기','시각화'];
+const statuses = ['일치','버전 차이','일부 설치'];
+const inventory = [
+ ['표 정리','table-tidy',0,'열 이름과 빈칸 표기를 통일합니다.',['2.4.1','2.4.1','2.4.1']],
+ ['추세 탐색','trend-lens',1,'기간별 증감 폭과 방향을 요약합니다.',['1.7.0','1.6.2','1.7.0']],
+ ['문장 다듬기','phrase-polish',2,'반복 표현을 찾아 대안을 제안합니다.',['3.1.2','3.1.2',null]],
+ ['색상 조합','palette-mix',3,'범주별로 구분되는 색을 묶어 제안합니다.',['1.2.3','1.2.3','1.2.3']],
+ ['자료 분류','note-sort',0,'주제별로 메모에 꼬리표를 붙입니다.',['1.5.0',null,'1.5.0']],
+ ['분포 요약','spread-view',1,'관찰값의 중앙값과 범위를 정리합니다.',['2.0.4','2.0.4','2.0.4']],
+ ['용어 통일','term-match',2,'서로 다른 용어 표기를 대조합니다.',['1.3.1','1.3.1','1.2.0']],
+ ['도표 설명','chart-caption',3,'축과 범례를 읽어 설명을 작성합니다.',['2.1.0','2.1.0','2.1.0']],
+ ['중복 탐색','row-trace',0,'표 안에서 반복되는 행을 표시합니다.',['1.0.5','1.0.5','1.0.5']],
+ ['변화량 비교','delta-pair',1,'두 시점의 차이를 표로 만듭니다.',['1.4.2',null,null]],
+ ['요점 추출','note-brief',2,'긴 메모에서 핵심 내용을 추립니다.',['2.2.2','2.2.2','2.2.2']],
+ ['범례 정돈','legend-fit',3,'길게 늘어진 범례를 간단히 줄입니다.',[null,'1.6.3','1.5.2']],
+ ['날짜 변환','date-align',0,'날짜를 연월일 순서로 정리합니다.',['2.3.0','2.3.0','2.3.0']],
+ ['단위 검토','unit-check',1,'수량과 단위의 조합을 확인합니다.',['1.9.1','1.9.0','1.9.0']],
+ ['목차 구성','outline-kit',2,'글의 흐름을 소제목으로 나눕니다.',[null,'2.0.1',null]],
+ ['간격 맞춤','grid-space',3,'그래프 요소의 간격을 고르게 조정합니다.',['1.1.4','1.1.4','1.1.4']]
+].map(([name,id,field,description,versions]) => ({name,id,field,description,versions}));
+
+const paths = {
+  desk:'M3 4h18v12H3zM12 16v4m-4 0h8',lap:'M4 5h16v11H4zM4 16l-2 3h20l-2-3',
+  pad:'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2M11 19h2',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M16 16l5 5',
+  reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6',check:'M5 12l5 5 9-10',arrow:'M9 6l6 6-6 6',close:'M5 5l14 14M19 5 5 19',
+  sort:'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4',up:'M12 20V4l-6 6m6-6 6 6',down:'M12 4v16l6-6m-6 6-6-6',
+  0:'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',1:'M3 3v17h18M7 15l5-6 3 3 6-7M16 5h5v5',
+  2:'M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5M4 15l5 5',3:'M12 3a9 9 0 1 0 9 9h-9zM16 2v6h6q-1-5-6-6z'
+};
+const icon = (name, cls='') => `<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
+const $ = id => document.getElementById(id);
+const checked = machines.map(() => true);
+const chosen = () => machines.map((_,i) => i).filter(i => checked[i]);
+let statusFilter = -1, order = 0, visible = [];
+
+// 선택 기기의 합집합만 비교한다. 하나라도 빠지면 버전 차이보다 미설치를 우선한다.
+function compare(indices){
+  return inventory.map(skill => {
+    const versions = indices.map(i => skill.versions[i]);
+    const status = versions.includes(null) ? 2 : new Set(versions).size === 1 ? 0 : 1;
+    return {...skill, versions, status};
+  }).filter(skill => skill.versions.some(Boolean));
+}
+function version(value){
+  return value ? `<span class="ver">${icon('check')}v${value}</span>` :
+    '<span class="absent" aria-hidden="true">—</span><span class="sr">미설치</span>';
+}
+function badge(status){
+  return `<span class="badge s${status}">${statuses[status]}</span>`;
+}
+function render(){
+  const indices = chosen();
+  const union = compare(indices);
+  const equal = union.filter(s => s.status === 0).length;
+  const rate = Math.round(100 * equal / union.length);
+  $('rate').textContent = rate + '%';
+  $('arc').setAttribute('stroke-dasharray', `${rate} 100`);
+  $('fraction').textContent = `${union.length}개 중 ${equal}개 일치`;
+  Array.from($('devices').children).forEach((el,i) => {
+    el.setAttribute('aria-pressed', checked[i]);
+    el.setAttribute('aria-disabled', checked[i] && indices.length === 2);
+  });
+  const term = $('search').value.trim().normalize().toLowerCase();
+  const matches = union.filter(s => (!term || `${s.name} ${s.id}`.toLowerCase().includes(term)) &&
+    (!$('category').value || fields[s.field] === $('category').value));
+  Array.from($('states').children).forEach((el,i) => {
+    el.setAttribute('aria-pressed', statusFilter === i-1);
+    el.querySelector('span').textContent = i ? matches.filter(s => s.status === i-1).length : matches.length;
+  });
+  visible = matches.filter(s => statusFilter === -1 || s.status === statusFilter);
+  if(order) visible.sort((a,b) => order * a.name.localeCompare(b.name,'ko'));
+  const first = $('head').firstElementChild;
+  first.setAttribute('aria-sort', !order ? 'none' : order === 1 ? 'ascending' : 'descending');
+  $('sort').innerHTML = '스킬 이름' + icon(!order ? 'sort' : order === 1 ? 'up' : 'down');
+  while(first.nextElementSibling) first.nextElementSibling.remove();
+  for(const i of indices) $('head').insertAdjacentHTML('beforeend', `<th scope="col">${machines[i][0]} · ${machines[i][1]}</th>`);
+  $('head').insertAdjacentHTML('beforeend','<th scope="col">비교 상태</th>');
+  $('rows').style.setProperty('--cols',indices.length);
+  $('rows').innerHTML = visible.map(s => `<tr>
+    <th scope="row"><button class="skill" aria-haspopup="dialog"><i class="tile c${s.field}">${icon(s.field)}</i><span>${s.name}<small>${s.id} · ${fields[s.field]}</small></span></button></th>
+    ${s.versions.map((v,j) => `<td data-name="${machines[indices[j]][0]}"><span class="sr">${machines[indices[j]][0]} </span>${version(v)}</td>`).join('')}
+    <td>${badge(s.status)}${icon('arrow','arrow')}</td></tr>`).join('');
+  $('count').textContent = `선택 ${indices.length}대 · ${union.length}개 중 ${visible.length}개 표시`;
+  $('download').disabled = !visible.length;
+  $('empty').hidden = !!visible.length;
+}
+function reset(all){
+  if(all){ checked.fill(true); order = 0; }
+  statusFilter = -1;
+  $('category').value = $('search').value = '';
+  render();
+}
+function show(title, html){
+  $('title').textContent = title;
+  $('body').innerHTML = html;
+  document.querySelector('dialog').showModal();
+}
+function download(){
+  const header = ['스킬 이름','ID','분야',...chosen().map(i => machines[i][0]),'비교 상태'];
+  const rows = visible.map(s => [s.name,s.id,fields[s.field],...s.versions.map(v => v ? 'v'+v : '미설치'),statuses[s.status]]);
+  const quote = text => '"' + text.replaceAll('"','""') + '"';
+  const csv = [header,...rows].map(row => row.map(quote).join(',')).join('\r\n');
+  const link = document.createElement('a');
+  link.download = 'skillfold.csv';
+  link.href = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+machines.forEach(([name,type,symbol],i) => {
+  const count = inventory.filter(s => s.versions[i]).length;
+  const button = document.createElement('button');
+  button.className = 'device';
+  button.setAttribute('aria-label', `${name} ${type}, ${inventory.length}개 중 ${count}개 설치`);
+  button.title = `${name} · ${type}`;
+  button.innerHTML = `<span class="flex"><b>${icon(symbol)}${name}</b><i>${icon('check')}</i></span>
+    <span class="metric"><strong>${count}</strong> / ${inventory.length} 설치</span>
+    <span class="meter" aria-hidden="true">${inventory.map((_,j) => `<span class="${j<count?'on':''}"></span>`).join('')}</span>`;
+  button.onclick = () => {
+    if(checked[i] && chosen().length === 2){
+      $('count').textContent = '비교하려면 기기를 2대 이상 선택하세요.';
+      return;
+    }
+    checked[i] = !checked[i];
+    render();
+  };
+  $('devices').append(button);
+});
+['전체', ...statuses].forEach((text,i) => {
+  const filter = document.createElement('button');
+  filter.innerHTML = `${text} <span></span>`;
+  filter.onclick = () => { statusFilter = i-1; render(); };
+  $('states').append(filter);
+});
+fields.forEach(f => $('category').add(new Option(f,f)));
+$('search').before(document.createElement('span'));
+$('search').previousElementSibling.innerHTML = icon('search');
+$('search').oninput = $('category').onchange = render;
+$('reset').innerHTML = icon('reset');
+$('reset').onclick = () => reset(true);
+$('clear').onclick = () => { reset(false); $('search').focus(); };
+$('sort').onclick = () => { order = order === 1 ? -1 : 1; render(); };
+$('rows').onclick = event => {
+  const row = event.target.closest('tr');
+  if(!row) return;
+  const s = visible[row.sectionRowIndex];
+  row.querySelector('button').focus({preventScroll:true});
+  show(s.name, `<p>${fields[s.field]} · ${s.id}</p>${badge(s.status)}<p>${s.description}</p>` +
+    chosen().map((i,j) => `<div class="line flex"><b>${machines[i][0]} · ${machines[i][1]}</b>${s.versions[j] ? version(s.versions[j]) : '미설치'}</div>`).join(''));
+};
+$('help').onclick = () => show('비교표 읽는 법', `
+  <p>위쪽에서 기기 한 대를 눌러 제외하거나 다시 선택하세요. 설치 수는 전체 가상 목록 기준입니다.</p>
+  <p>일치율은 선택한 기기 중 한 곳 이상에 설치된 스킬에서 모든 기기의 버전이 같은 비율입니다. 검색이나 분야 필터는 위쪽 요약을 바꾸지 않습니다.</p>
+  <p>${badge(0)} 모두 설치했고 버전도 같습니다.</p>
+  <p>${badge(1)} 모두 설치했지만 버전이 다릅니다.</p>
+  <p>${badge(2)} 하나 이상의 기기에 없습니다(—).</p>
+  <p>스킬 이름을 누르면 상세 정보가 열립니다. CSV 저장은 현재 표시된 행과 선택 기기만 포함합니다.</p>`);
+$('close').innerHTML = icon('close');
+$('close').onclick = () => document.querySelector('dialog').close();
+$('download').insertAdjacentHTML('afterbegin',icon('download'));
+$('download').onclick = download;
+render();
+</script>
+</body>
+</html>
